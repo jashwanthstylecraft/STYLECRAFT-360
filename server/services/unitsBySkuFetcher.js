@@ -10,13 +10,13 @@
 // (GOOGLE_SHEETS_SERVICE_ACCOUNT_KEY), shared as a Viewer on this sheet too.
 const { GoogleAuth } = require("google-auth-library");
 
-// Re-pointed 2026-11-21 (previously 2026-11-14, 2026-11-08): the sheet is
-// periodically re-exported as an Office file by the warehouse system (the
-// Sheets API can't read those directly — see googleSheetsFetcher.js's
-// equivalent note), which breaks this ID each time; this is the latest
-// "Save as Google Sheets" copy, shared read-only with the same service
-// account.
-const SPREADSHEET_ID = "1Rc_OIKcLYSSlNgxEQVX-Fcv3shcVlmM-L26DZveWSUg";
+// Re-pointed 2026-11-27 (previously 2026-11-21, 2026-11-14, 2026-11-08):
+// the sheet is periodically re-exported as an Office file by the warehouse
+// system (the Sheets API can't read those directly — see
+// googleSheetsFetcher.js's equivalent note), which breaks this ID each
+// time; this is the latest "Save as Google Sheets" copy, shared read-only
+// with the same service account.
+const SPREADSHEET_ID = "17dk4w0fJu3sq0I3kdR_BeIe87COpO2FJPc_Z2CY970M";
 const SHEET_TAB = "AllTimeInvoicedQtybySKU.xlsx";
 const RANGE = `'${SHEET_TAB}'!A1:D2000`;
 
