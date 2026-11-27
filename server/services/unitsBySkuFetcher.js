@@ -1,23 +1,27 @@
-// Reads the live "AllTimeInvoicedQtybySKU" Google Sheet — a full all-time
-// snapshot (one row per SKU, a GRAND TOTAL row at the bottom), regenerated
-// in full every Friday. Unlike googleSheetsFetcher.js's weekly delta sheet,
-// there's no per-week math here: the sheet's own grand total IS the current
-// lifetime units figure, so the weekly sync just replaces the Home
+// Reads the "Latest" tab of the user's own "Director's Dashboard – Master
+// UNITS SOLD" Google Sheet — a full all-time snapshot (one row per SKU, a
+// GRAND TOTAL row at the bottom), kept current by hand (the user updates
+// the same tab in place each week; a "History" tab alongside it is their
+// own record, not read here). Unlike googleSheetsFetcher.js's weekly delta
+// sheet, there's no per-week math here: the sheet's own grand total IS the
+// current lifetime units figure, so the weekly sync just replaces the Home
 // dashboard counter's total outright (see counterService.setTotal) rather
 // than accumulating anything.
+//
+// Re-pointed 2026-11-27 to this master sheet specifically to stop the
+// recurring breakage: every prior source was a one-off export that the
+// warehouse system periodically re-uploaded as a plain Office file, which
+// the Sheets API can't read in place (see googleSheetsFetcher.js's
+// equivalent note) — forcing a manual re-share + re-point here every time
+// it happened. This sheet is a stable, permanent file the user edits
+// directly, so that failure mode shouldn't recur.
 //
 // Auth: same read-only service account as googleSheetsFetcher.js
 // (GOOGLE_SHEETS_SERVICE_ACCOUNT_KEY), shared as a Viewer on this sheet too.
 const { GoogleAuth } = require("google-auth-library");
 
-// Re-pointed 2026-11-27 (previously 2026-11-21, 2026-11-14, 2026-11-08):
-// the sheet is periodically re-exported as an Office file by the warehouse
-// system (the Sheets API can't read those directly — see
-// googleSheetsFetcher.js's equivalent note), which breaks this ID each
-// time; this is the latest "Save as Google Sheets" copy, shared read-only
-// with the same service account.
-const SPREADSHEET_ID = "17dk4w0fJu3sq0I3kdR_BeIe87COpO2FJPc_Z2CY970M";
-const SHEET_TAB = "AllTimeInvoicedQtybySKU.xlsx";
+const SPREADSHEET_ID = "1rMbPIoD0oC4KVuQzL7aYyvPTVrNWoetWKYDT9vB8N9I";
+const SHEET_TAB = "Latest";
 const RANGE = `'${SHEET_TAB}'!A1:D2000`;
 
 let cachedAuth = null;
