@@ -26,10 +26,23 @@ router.get("/status", (req, res) => {
   const departmentMetricCounts = Object.fromEntries(
     DEPARTMENT_KEYS.map((key) => [key, sharedRegistry.getDepartmentMetrics(key).length])
   );
+  // Clamped to "today's current week" before reaching the client: this is
+  // the anchor every department page's date-range presets (Last N weeks,
+  // YTD, etc. — see client/src/hooks/useDateRange.js) is computed from, so
+  // one stray future-dated entry in ANY metric (e.g. a multi-week value
+  // pre-filled by mistake in Data Entry) would otherwise push every
+  // dashboard's displayed range out past real time, padding in weeks that
+  // haven't happened yet. cron.js's own sync-cursor use of
+  // getLatestDataWeekEndingAcrossDepartments() is untouched — it needs the
+  // true latest entered week, future-dated or not, to know where to resume
+  // syncing from.
+  const rawLatest = repository.getLatestDataWeekEndingAcrossDepartments();
+  const currentWeek = sharedRegistry.currentWeek(new Date());
+  const latestDataWeekEnding = rawLatest && rawLatest > currentWeek ? currentWeek : rawLatest;
   res.json({
     isSampleData: repository.isUsingSampleData(),
     active: repository.getActiveSnapshotMeta(),
-    latestDataWeekEnding: repository.getLatestDataWeekEndingAcrossDepartments(),
+    latestDataWeekEnding,
     departmentMetricCounts,
   });
 });
