@@ -166,12 +166,32 @@ function latestDataWeekEnding(sparseSource) {
   return withinTolerance.at(-1) ?? median;
 }
 
+// The most recent Friday that has actually happened (today included) —
+// `sharedRegistry.currentWeek` rounds UP to the next Friday on/after a
+// date, which is the right "default target week" for Data Entry but the
+// wrong direction here: this needs the latest Friday that ISN'T still in
+// the future, so a straggler entry (or the departmental anchor generally)
+// never pulls the default window's last slot past real time. See
+// toPositional in sparseFormat.js for the matching value-level mask.
+function mostRecentRealWeek(today) {
+  const upcoming = sharedRegistry.currentWeek(today);
+  const todayISO = (today instanceof Date ? today : new Date(today)).toISOString().slice(0, 10);
+  if (upcoming <= todayISO) return upcoming;
+  const d = new Date(`${upcoming}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 7);
+  return d.toISOString().slice(0, 10);
+}
+
 // No explicit range requested: the last DEFAULT_WINDOW_WEEKS calendar weeks
-// ending at the latest week with any real data (falling back to "today's"
-// current week if there's no data anywhere yet).
+// ending at the latest week with any real data (falling back to the latest
+// real week if there's no data anywhere yet), clamped so a future-dated
+// straggler entry can never push the window's last slot ahead of real time.
 function defaultRange(sparseSource) {
   const allWeeks = sharedRegistry.generateWeeks();
-  const latest = latestDataWeekEnding(sparseSource) ?? sharedRegistry.currentWeek(new Date());
+  const today = new Date();
+  const realNow = mostRecentRealWeek(today);
+  const rawLatest = latestDataWeekEnding(sparseSource) ?? realNow;
+  const latest = rawLatest > realNow ? realNow : rawLatest;
   const endIndex = Math.max(0, allWeeks.findIndex((w) => w.weekEnding === latest));
   const startIndex = Math.max(0, endIndex - (DEFAULT_WINDOW_WEEKS - 1));
   return allWeeks.slice(startIndex, endIndex + 1);

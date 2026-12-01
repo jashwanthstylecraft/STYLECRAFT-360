@@ -8,8 +8,23 @@
 // weeks," never knowing whether the underlying week list is 10 or 231 long.
 //
 // A missing key means "no data that week" — converts to `null`, never `0`.
+//
+// A result (or its note) entered for a week whose Friday hasn't actually
+// happened yet is masked back to null here, regardless of what's stored —
+// someone pre-filling next week's number early (e.g. a slow-moving figure
+// like SKU Avail %) must never make a dashboard/chart/export reflect it
+// before that date really arrives; it should appear the moment the date
+// comes, not before. This is the one place sparse storage becomes what
+// every chart/service sees, so masking here covers all of them at once.
+// Goals are deliberately exempt — pre-filling a goal/target for weeks or a
+// whole year ahead is normal and expected (see currentYearRange's comment
+// in detailService.js), and a target line for an upcoming week isn't "the
+// graph changing" the way an early result would be.
 function toPositional(sparseMetric, weekEndings) {
-  const series = weekEndings.map((iso) => sparseMetric.values?.[iso] ?? null);
+  const today = new Date().toISOString().slice(0, 10);
+  const isFuture = (iso) => iso > today;
+
+  const series = weekEndings.map((iso) => (isFuture(iso) ? null : sparseMetric.values?.[iso] ?? null));
   const goalSeries = sparseMetric.goals
     ? weekEndings.map((iso) => (Object.prototype.hasOwnProperty.call(sparseMetric.goals, iso) ? sparseMetric.goals[iso] : null))
     : undefined;
@@ -24,7 +39,9 @@ function toPositional(sparseMetric, weekEndings) {
   // week's values are entered without a note of its own, not linger and
   // read as if it were still current.
   const noteSeries = sparseMetric.notes
-    ? weekEndings.map((iso) => (Object.prototype.hasOwnProperty.call(sparseMetric.notes, iso) ? sparseMetric.notes[iso] : null))
+    ? weekEndings.map((iso) =>
+        isFuture(iso) ? null : Object.prototype.hasOwnProperty.call(sparseMetric.notes, iso) ? sparseMetric.notes[iso] : null
+      )
     : undefined;
   const note = noteSeries ? (noteSeries[noteSeries.length - 1] ?? null) : null;
 
