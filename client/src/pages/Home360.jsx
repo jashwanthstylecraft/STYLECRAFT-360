@@ -55,7 +55,7 @@ export default function Home360() {
   const { total, asOf, isPlaceholder } = useCounter();
 
   return (
-    <PageShell lastUpdated={null} showCounter={false}>
+    <PageShell lastUpdated={asOf} showCounter={false}>
       <Hero total={total} asOf={asOf} isPlaceholder={isPlaceholder} reduceMotion={reduceMotion} />
     </PageShell>
   );
